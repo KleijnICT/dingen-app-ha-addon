@@ -1,5 +1,79 @@
 # Changelog
 
+## 1.0.0-rc.2
+
+The second release candidate for 1.0.0, on 13 December 2026: a new app
+icon, the website's colours on the sign-in screens, a higher sound when you
+tick a checklist item, long checklist items that wrap, a repeating task
+that moves and keeps its evening as one series, and Undo after an action on
+several selected tasks. A pre-release like rc.1: it gets the image tags `1.0.0-rc.2` and `:rc`; `:latest` stays on the last
+final release.
+
+**Upgrading**
+
+- No database migration and no change to the server's API: the sync
+  protocol stays 4 and the MCP tools are the same as in rc.1.
+- The conformance set is version 7 (rc.1 had 5): new cases in
+  `actions.json` for moving a repeating task. The feature set stays 1.0.
+- Reload the web app to get the new version and its new icon. An installed
+  web app may keep showing the old icon on the home screen or in the dock
+  until you install it again; that is up to the browser and the system.
+
+### Added
+
+- After an action on two or more selected tasks (completing, deleting,
+  moving, a new date) a notice at the bottom says what happened, "9 tasks
+  completed", with **Undo**. Undo puts everything back exactly as it was:
+  status, date, evening, reminder, place and order, the series of a
+  repeating task too, and the next instance that a completion made is taken
+  away again. The notice stays 8 seconds (longer while the pointer or the
+  focus is on it); ⌘Z or Ctrl+Z also undoes. Only the latest action can be
+  undone. `spec/entities.md` §11 has the rule and the words for every app.
+- The selection bar has a button to complete the selected tasks. Its
+  buttons have one order on every platform and at every width (When, Move,
+  Tags, Assign, Delete, then after a gap Complete), so Complete is never
+  next to When; when there is no room, buttons go into ⋮ in a fixed order.
+  `spec/entities.md` §11 fixes the order.
+- Ticking a checklist item plays the sound for checking something off, at
+  the same level but two semitones higher (playback rate 1.122, so it is a
+  little shorter too). Only when you tick it yourself on this device and the
+  sound is on in Settings; unticking and items ticked by sync stay silent.
+  `spec/entities.md` §11 fixes the rate so every client sounds the same.
+
+### Changed
+
+- Specification: `spec/entities.md` §9 says in so many words that moving
+  the open instance of a repeating task to another project, area or heading
+  moves the whole series (its template gets the same place), that moving it
+  to the Inbox or out of every place takes the template out too, and that
+  moving a completed instance leaves the template alone. Clients already
+  did this; the conformance set is version 6, with six new cases in
+  `actions.json` ("move a repeating task: …"). The feature set stays 1.0.
+- A new app icon, "the inbox": a checked note dropping into a tray, in pine,
+  paper and sage, for the browser tab (now also as `favicon.ico`), the
+  installed web app (with a maskable and a monochrome version) and the home
+  screen on iOS. Notifications get their own single-colour badge.
+- The app icon stands next to the name "Dingen" at the top of the sidebar
+  and on the sign-in screens. The sign-in screens (sign in, register,
+  forgot password, connecting an app) now have the colours of the website,
+  dingen.app: cream, paper, pine and sage, with a pine dark theme. The rest
+  of the app keeps its colours.
+
+### Fixed
+
+- Long checklist items run onto more lines inside the task panel instead of
+  being cut off at its right edge, also while you edit one and in the field
+  for a new item, and at phone width. Long words and addresses break where
+  they must, in checklist items, the task's title and its notes, so nothing
+  makes the panel scroll sideways. A line break pasted into an item becomes
+  a space, as in the title.
+- Moving the open instance of a repeating task to the Inbox, Anytime or
+  Someday no longer takes the evening away from the whole series. The
+  instance itself loses its daypart and reminder (it has no date), but the
+  repeating task keeps them, so the next instance with a date is planned
+  for the evening again, as `spec/entities.md` §9 now says. The
+  conformance set is version 7, with four new cases in `actions.json`.
+
 ## 1.0.0-rc.1
 
 The release candidate for 1.0.0: connecting Claude by signing in, signing
