@@ -1,5 +1,92 @@
 # Changelog
 
+## 1.0.0-rc.4
+
+The fourth release candidate for 1.0.0, on 28 December 2026. There was
+no rc.3 of the server.
+
+- A project planned for a later date now holds back its tasks until that
+  date, as in Things.
+- Dismissing "New in Today" works offline.
+- A new task opens with Notes, When and List ready.
+- Group headings show the project's circle or the area's icon.
+- Long project and area titles are shown in full.
+- New MCP tools to rename and delete headings and tags.
+
+It is a pre-release like rc.2: it gets the image tags `1.0.0-rc.4` and
+`:rc`; `:latest` stays on the last final release.
+
+**Upgrading**
+
+- No database migration. The sync protocol stays 4.
+- One additive change to the REST API: `POST /api/auth/today-seen` now
+  answers with the account's day (`todaySeenOn`) next to `ok`. It only
+  takes a later day than the one the account has.
+- Older apps (Android rc.2, Linux rc.3) keep working with this server.
+  - They sync as before and ignore the new field.
+  - Until they are updated, they still show the tasks of a project planned
+    for a later date in Anytime.
+  - They don't keep a "New in Today" dismissal they made offline.
+- MCP: four new tools (`update_heading`, `delete_heading`, `update_tag`,
+  `delete_tag`). `list_tasks` with list `anytime` follows the new rule for
+  planned projects.
+- The conformance set is version 8 (rc.2 had 7): four new cases in
+  `views.json` for a project planned for a date. The feature set stays 1.0.
+- Reload the web app to get the new version.
+
+### Added
+
+- MCP tools to rename and delete headings and tags: `update_heading`,
+  `delete_heading`, `update_tag` and `delete_tag`. They do what the app does.
+  Deleting a heading keeps its tasks in the project, without a heading.
+  Deleting a tag takes it off every task and project, which stay, and moves
+  the tags under it to the top level. A heading is named by id or title, and
+  a title that is in more than one project is refused with the projects it is
+  in. Renaming or deleting a heading needs Manage on its project, and a tag
+  Manage on Everything, the same as the server already required for these
+  changes. The sync protocol stays 4.
+
+### Changed
+
+- A project planned for a later date now holds back its tasks, as in
+  Things: until the project's date comes, its tasks without their own date
+  are not in Anytime (as was already so for a project on Someday), and the
+  project itself shows as one row in Upcoming. From its date on the project
+  is in Today and its tasks are back in Anytime. The project's date is never
+  copied to its tasks, and a task with its own date or deadline stays in
+  Today or Upcoming. MCP `list_tasks` with list `anytime` follows the same
+  rule. The rule is in the spec (§4.2, §10) for every app; the conformance
+  set is version 8, with four new cases in `views.json`.
+
+- A task made with New task (or the key N) opens with Notes, When and List
+  ready to fill in, instead of all folded away; the other fields stay in the
+  Add row. The spec (§6.3) now also says what OK, Close, Escape and Enter do
+  with the panel of a new task.
+
+- In Today grouped by project, and in Anytime and Someday, a project's
+  group heading shows its progress circle and an area's group heading its
+  icon in its colour, as in the sidebar, instead of only the name. The rule
+  is in the spec (§10.1) for every app.
+
+### Fixed
+
+- Dismissing "New in Today" now works offline. The web app keeps the day
+  on the device, per account, so the banner stays away after a reload, and
+  sends it as soon as the server can be reached again. The server only
+  takes a later day than the one the account has, so a late retry from a
+  device that was offline never brings the banner back; its answer now
+  also gives the account's day (`todaySeenOn`). The rule is in the API spec
+  (§3.4) for every app.
+
+- A long project or area title is always shown in full. The member badges
+  now sit on their own line under the title instead of beside it, with "+N"
+  when more than three members can reach it. The title also grows a line
+  when the window gets narrower or the badges arrive after it, so its last
+  line is no longer cut off. In the sidebar a long project or area name
+  still ends in an ellipsis, but now shows in full as a tooltip, and the
+  arrow that folds an area no longer covers the end of the name. The rules
+  are in the spec (§4.1) for every app.
+
 ## 1.0.0-rc.2
 
 The second release candidate for 1.0.0, on 13 December 2026: a new app
