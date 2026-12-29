@@ -1,5 +1,90 @@
 # Changelog
 
+## 1.0.0-rc.5
+
+The fifth release candidate for 1.0.0, on 29 December 2026. 1.0.0 waits
+for the native apps to be usable without a server.
+
+- The native apps can be used without a server. The design is decided and
+  in the spec, with a conformance suite and a reference in the core; the
+  Linux, Android and Apple apps build it for 1.0.0.
+- The page title of every fixed list shows the list's icon, as in the
+  sidebar.
+- Fewer lines on screen: the parts are told apart by space and colour.
+- The review queue has a colour of its own next to the folded sidebar.
+
+It is a pre-release like rc.4: it gets the image tags `1.0.0-rc.5` and
+`:rc`; `:latest` stays on the last final release.
+
+**Upgrading**
+
+- No database migration. The sync protocol stays 4.
+- One additive change to sync: the spaces in a pull and a snapshot have
+  an optional `owner` field. Apps that don't know it ignore it.
+- Older apps (Android rc.4, Linux rc.4) keep working with this server.
+  They sync as before; the stand-alone mode, the title icons and the new
+  look come with their own updates.
+- The conformance set is version 9 (rc.4 had 8): a new suite
+  `backup.json`. Feature set 1.0 now includes stand-alone for the native
+  apps; the server and the web app carry 1.0 without it.
+- `@dingen/core` exports `exportFile`, `linkFile`, `importFile`, `reId`
+  and `planTagCleanup`. The server's tag merge is unchanged.
+- Reload the web app to get the new version.
+
+### Changed
+
+- Fewer lines on screen: no line under the bar at the top of a page, in
+  the head and foot of the sidebar, at the top of the task panel or under
+  the title and tabs of Settings, and none between the sidebar, the list
+  and the task panel. Their colours tell them apart; the grip to resize
+  shows a line only on hover, while dragging or with keyboard focus
+  (spec/entities.md §10.3).
+- In the review on a wide screen the queue has the task panel's colour,
+  between the sidebar's rail and the item, and the opened item in it the
+  colour of a selected task row (spec/entities.md §10.3).
+
+### Added
+
+- The page title of every fixed list (Inbox, Today, Upcoming, Anytime,
+  Someday, Logbook, Review) has the list's icon in its colour before it, as
+  in the sidebar, like an area's icon and a project's circle
+  (spec/entities.md §10.2).
+
+- The spaces in a sync pull and snapshot now say whether the user owns
+  them (`owner`), so an app knows offline which spaces go into its copy
+  when the user signs out and keeps the data (spec/standalone.md §7). This
+  is an optional new field: the sync protocol stays 4, and an app that
+  gets no `owner` from an older server counts the personal space and the
+  spaces where the user has Manage as owned.
+- A copy linked to another account on the same server gets its new ids
+  only in the file it sends, so a failed link leaves the data on the device
+  exactly as it was. It keeps those ids per account until a link succeeds,
+  so a link that reached the server without an answer is not doubled by
+  the next one; an account that holds only the device's own data is merged
+  without asking (spec/standalone.md §5.4, §6).
+- Text shared to the Android app, or to the Apple share extension, on a
+  fresh install becomes an Inbox task once the user has chosen a profile
+  (spec/standalone.md §8).
+
+- The native apps can be used without a server. The design is in the spec
+  (`spec/standalone.md`), decided on 28 December 2026 and part of 1.0.0 for
+  Linux, Android and Apple; the apps build it next. It covers:
+  - starting with "Use without a server" and a local profile;
+  - what works without a server, and what is hidden until a server is
+    linked;
+  - back-ups in the export format, read and written by the app itself;
+  - linking to a server later through the import, including when the
+    account already has data and when a link is cut off;
+  - signing out with a copy on the device.
+  - a one-time notice that Dingen makes no back-up of a local profile
+    outside the device, with Export by hand as the way to keep a copy.
+
+  The spec also gives a build order and a checklist per app, with the
+  screen texts in English and Dutch. The conformance set is version 9, with
+  a new suite `backup.json` (export, import, link file and new ids for a
+  copy). The server needs no change; a new test pins that its import takes
+  a link file with deleted items.
+
 ## 1.0.0-rc.4
 
 The fourth release candidate for 1.0.0, on 28 December 2026. There was
